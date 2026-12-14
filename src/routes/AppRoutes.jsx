@@ -1,24 +1,25 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
-// Layouts
 import AuthLayout from "../layouts/AuthLayout";
+import ProtectedRoute from "../components/ProtectedRoute";
 
-// Auth Pages
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import ForgetPassword from "../pages/auth/ForgetPassword";
 import VerifyOTP from "../pages/auth/VerifyOTP";
 import ResetPassword from "../pages/auth/ResetPassword";
 
-// Existing Pages
 import Home from "../pages/Home";
 import About from "../pages/About";
+import Profile from "../pages/Profile";
 
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* Main Website Routes */}
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
+
+      {/* Public Routes */}
+      <Route path="/home" element={<Home />} />
       <Route path="/about" element={<About />} />
 
       {/* Authentication Routes */}
@@ -28,6 +29,11 @@ const AppRoutes = () => {
         <Route path="/forget-password" element={<ForgetPassword />} />
         <Route path="/verify-otp" element={<VerifyOTP />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+      </Route>
+
+      {/* Protected Routes */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/profile" element={<Profile />} />
       </Route>
     </Routes>
   );

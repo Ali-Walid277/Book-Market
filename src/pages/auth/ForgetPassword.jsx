@@ -1,20 +1,45 @@
+import { useState } from "react";
 import { useFormik } from "formik";
 import { Link, useNavigate } from "react-router-dom";
+
 import AuthInput from "../../components/auth/AuthInput";
 import AuthButton from "../../components/auth/AuthButton";
 
+import { forgotPassword } from "../../services/authService";
+import { forgotPasswordSchema } from "../../utils/validationSchemas";
+
 const ForgetPassword = () => {
   const navigate = useNavigate();
+
+  const [apiError, setApiError] = useState("");
 
   const formik = useFormik({
     initialValues: {
       email: "",
     },
 
-    onSubmit: (values) => {
-      console.log("Forget Password Data:", values);
+    validationSchema: forgotPasswordSchema,
 
-      navigate("/verify-otp");
+    onSubmit: async (values, { setSubmitting }) => {
+      setApiError("");
+
+      try {
+        const response = await forgotPassword(values.email);
+
+        navigate("/reset-password", {
+          state: {
+            email: values.email,
+            message: response.message,
+          },
+        });
+      } catch (error) {
+        setApiError(
+          error.response?.data?.message ||
+            "Something went wrong. Please try again.",
+        );
+      } finally {
+        setSubmitting(false);
+      }
     },
   });
 
@@ -31,18 +56,32 @@ const ForgetPassword = () => {
       </div>
 
       <form onSubmit={formik.handleSubmit} className="flex flex-col gap-5">
-        <AuthInput
-          label="Email Address"
-          type="email"
-          name="email"
-          placeholder="Enter your email"
-          autoComplete="email"
-          value={formik.values.email}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-        />
+        <div>
+          <AuthInput
+            label="Email Address"
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            autoComplete="email"
+            value={formik.values.email}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
 
-        <AuthButton>Send OTP</AuthButton>
+          {formik.touched.email && formik.errors.email && (
+            <p className="mt-1 text-sm text-danger">{formik.errors.email}</p>
+          )}
+        </div>
+
+        {apiError && (
+          <p className="rounded-8 bg-danger/10 p-3 text-sm text-danger">
+            {apiError}
+          </p>
+        )}
+
+        <AuthButton disabled={formik.isSubmitting}>
+          {formik.isSubmitting ? "Sending..." : "Send OTP"}
+        </AuthButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-text-secondary">

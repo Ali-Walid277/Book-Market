@@ -1,19 +1,47 @@
+import { useState } from "react";
 import { useFormik } from "formik";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
 import AuthInput from "../../components/auth/AuthInput";
 import AuthButton from "../../components/auth/AuthButton";
 
+import { registerUser } from "../../services/authService";
+import { registerSchema } from "../../utils/validationSchemas";
+
 const Register = () => {
+  const navigate = useNavigate();
+
+  const [apiError, setApiError] = useState("");
+
   const formik = useFormik({
     initialValues: {
-      fullName: "",
+      name: "",
       email: "",
       password: "",
       confirmPassword: "",
     },
 
-    onSubmit: (values) => {
-      console.log("Register Data:", values);
+    validationSchema: registerSchema,
+
+    onSubmit: async (values, { setSubmitting }) => {
+      setApiError("");
+
+      try {
+        const response = await registerUser(values);
+
+        console.log("Register Success:", response);
+
+        navigate("/verify-otp", {
+          state: { email: values.email },
+        });
+      } catch (error) {
+        setApiError(
+          error.response?.data?.message ||
+            "Something went wrong. Please try again.",
+        );
+      } finally {
+        setSubmitting(false);
+      }
     },
   });
 
@@ -28,50 +56,84 @@ const Register = () => {
       </div>
 
       <form onSubmit={formik.handleSubmit} className="flex flex-col gap-4">
-        <AuthInput
-          label="Full Name"
-          name="fullName"
-          placeholder="Enter your full name"
-          autoComplete="name"
-          value={formik.values.fullName}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-        />
+        <div>
+          <AuthInput
+            label="Full Name"
+            name="name"
+            placeholder="Enter your full name"
+            autoComplete="name"
+            value={formik.values.name}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
 
-        <AuthInput
-          label="Email Address"
-          type="email"
-          name="email"
-          placeholder="Enter your email"
-          autoComplete="email"
-          value={formik.values.email}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-        />
+          {formik.touched.name && formik.errors.name && (
+            <p className="mt-1 text-sm text-danger">{formik.errors.name}</p>
+          )}
+        </div>
 
-        <AuthInput
-          label="Password"
-          type="password"
-          name="password"
-          placeholder="Create a password"
-          autoComplete="new-password"
-          value={formik.values.password}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-        />
+        <div>
+          <AuthInput
+            label="Email Address"
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            autoComplete="email"
+            value={formik.values.email}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
 
-        <AuthInput
-          label="Confirm Password"
-          type="password"
-          name="confirmPassword"
-          placeholder="Confirm your password"
-          autoComplete="new-password"
-          value={formik.values.confirmPassword}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-        />
+          {formik.touched.email && formik.errors.email && (
+            <p className="mt-1 text-sm text-danger">{formik.errors.email}</p>
+          )}
+        </div>
 
-        <AuthButton>Create Account</AuthButton>
+        <div>
+          <AuthInput
+            label="Password"
+            type="password"
+            name="password"
+            placeholder="Create a password"
+            autoComplete="new-password"
+            value={formik.values.password}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
+
+          {formik.touched.password && formik.errors.password && (
+            <p className="mt-1 text-sm text-danger">{formik.errors.password}</p>
+          )}
+        </div>
+
+        <div>
+          <AuthInput
+            label="Confirm Password"
+            type="password"
+            name="confirmPassword"
+            placeholder="Confirm your password"
+            autoComplete="new-password"
+            value={formik.values.confirmPassword}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+          />
+
+          {formik.touched.confirmPassword && formik.errors.confirmPassword && (
+            <p className="mt-1 text-sm text-danger">
+              {formik.errors.confirmPassword}
+            </p>
+          )}
+        </div>
+
+        {apiError && (
+          <p className="rounded-8 bg-danger/10 p-3 text-sm text-danger">
+            {apiError}
+          </p>
+        )}
+
+        <AuthButton disabled={formik.isSubmitting}>
+          {formik.isSubmitting ? "Creating Account..." : "Create Account"}
+        </AuthButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-text-secondary">
